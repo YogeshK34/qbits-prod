@@ -7,6 +7,7 @@ import { PerformanceComparison } from "@/components/performance-comparison"
 import { AlgorithmInfo } from "@/components/algorithm-info"
 import { OptimizationDemo } from "@/components/optimization-demo"
 import { EthereumWallet } from "@/components/ethereum-wallet"
+import { HybridSignatureComparison } from "@/components/hybrid-signature-comparison"
 
 export default function DilithiumDemo() {
   return (
@@ -26,10 +27,11 @@ export default function DilithiumDemo() {
         </div>
 
         <Tabs defaultValue="info" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="info">Algorithm Info</TabsTrigger>
             <TabsTrigger value="keygen">Key Generation</TabsTrigger>
             <TabsTrigger value="signing">Signing & Verification</TabsTrigger>
+            <TabsTrigger value="hybrid">Hybrid Signatures</TabsTrigger>
             <TabsTrigger value="performance">Performance</TabsTrigger>
             <TabsTrigger value="optimizations">Optimizations</TabsTrigger>
             <TabsTrigger value="wallet">Ethereum Wallet</TabsTrigger>
@@ -45,6 +47,10 @@ export default function DilithiumDemo() {
 
           <TabsContent value="signing">
             <SignatureDemo />
+          </TabsContent>
+          
+          <TabsContent value="hybrid">
+            <HybridSignatureComparison />
           </TabsContent>
 
           <TabsContent value="performance">

@@ -14,16 +14,11 @@
 import * as crypto from 'crypto';
 import { ec as EC } from 'elliptic';
 import BN from 'bn.js';
-// Import dilithium-crystals with the correct API
-import {
-  keyPair as dilithiumKeyPair,
-  sign as dilithiumSign,
-  signDetached as dilithiumSignDetached,
-  open as dilithiumOpen,
-  verifyDetached as dilithiumVerifyDetached,
-  publicKeyBytes,
-  privateKeyBytes
-} from 'dilithium-crystals';
+// Import dilithium-crystals module
+import * as dilithium from 'dilithium-crystals';
+
+// Use direct access to dilithium functions
+// The type definitions are provided in /types/dilithium-crystals.d.ts
 
 // ----- Configuration -----
 
@@ -115,13 +110,13 @@ function uint8ArrayToHex(bytes: Uint8Array): string {
 export class DilithiumAdapter {
   constructor() {
     console.log('Dilithium Adapter initialized');
-    console.log(`Public key size: ${publicKeyBytes} bytes`);
-    console.log(`Private key size: ${privateKeyBytes} bytes`);
+    console.log(`Public key size: ${dilithium.publicKeyBytes} bytes`);
+    console.log(`Private key size: ${dilithium.privateKeyBytes} bytes`);
   }
   
   keyGen() {
     // Use dilithium-crystals keyPair function
-    const keys = dilithiumKeyPair();
+    const keys = dilithium.keyPair();
     return { 
       publicKey: keys.publicKey, 
       privateKey: keys.privateKey 
@@ -133,7 +128,7 @@ export class DilithiumAdapter {
     // In a real implementation, we'd use Dilithium's internal commitment function
     // Since Dilithium doesn't expose this directly, we use a similar pattern
     // by signing the randomness and using part of the signature as the commitment
-    const signature = dilithiumSignDetached(randomness, privateKey);
+    const signature = dilithium.signDetached(privateKey, randomness);
     
     // Use the first 32 bytes of the signature as the commitment
     // (This is an approximation; in a real system we'd want to use the actual commitment)
@@ -145,7 +140,7 @@ export class DilithiumAdapter {
     // In a real implementation, we'd use Dilithium's internal response calculation
     // We approximate this by signing the challenge concatenated with the randomness
     const message = concatUint8Arrays(challenge, randomness);
-    return dilithiumSignDetached(message, privateKey);
+    return dilithium.signDetached(privateKey, message);
   }
   
   // Recover the commitment from a response for verification
@@ -170,7 +165,7 @@ export class DilithiumAdapter {
       const message = concatUint8Arrays(challenge, sha256(response)); // Simulate the message used in signing
       
       // Check if the response is a valid signature for the derived message
-      return dilithiumVerifyDetached(response, message, publicKey);
+      return dilithium.verifyDetached(publicKey, message, response);
     } catch (error) {
       console.error('Dilithium verification error:', error);
       return false;
@@ -179,12 +174,12 @@ export class DilithiumAdapter {
   
   // Standard sign function for comparison with the hybrid approach
   sign(privateKey: Uint8Array, message: Uint8Array): Uint8Array {
-    return dilithiumSignDetached(message, privateKey);
+    return dilithium.signDetached(privateKey, message);
   }
   
   // Standard verify function for comparison with the hybrid approach
   standardVerify(publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array): boolean {
-    return dilithiumVerifyDetached(signature, message, publicKey);
+    return dilithium.verifyDetached(publicKey, message, signature);
   }
 }
 

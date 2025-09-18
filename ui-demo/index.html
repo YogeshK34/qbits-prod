@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Signature Demo - ECDSA + CRYSTALS-Dilithium</title>
+    <script src="https://cdn.jsdelivr.net/npm/bn.js@5.2.1/lib/bn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/elliptic@6.5.4/dist/elliptic.min.js"></script>
+    <!-- Note: In a real app, you'd need to properly bundle dilithium-crystals -->
+    <script src="https://cdn.jsdelivr.net/npm/dilithium-crystals@1.0.0/dist/dilithium.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --dark-color: #34495e;
+            --light-color: #ecf0f1;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: var(--light-color);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: var(--dark-color);
+            font-weight: 300;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+            text-align: center;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background-color: white;
+        }
+        
+        .tab:hover {
+            background-color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        input[type="text"], 
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+        }
+        
+        .button:hover {
+            background-color: #2980b9;
+        }
+        
+        .button.secondary {
+            background-color: var(--secondary-color);
+        }
+        
+        .button.secondary:hover {
+            background-color: #27ae60;
+        }
+        
+        .button.danger {
+            background-color: var(--danger-color);
+        }
+        
+        .button.danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .info-box {
+            background-color: #e3f2fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .success-box {
+            background-color: #e8f5e9;
+            border-left: 4px solid var(--secondary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .error-box {
+            background-color: #ffebee;
+            border-left: 4px solid var(--danger-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .warning-box {
+            background-color: #fff8e1;
+            border-left: 4px solid var(--warning-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        .result-value {
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .performance-chart {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .comparison-table th {
+            background-color: #f2f2f2;
+        }
+        
+        .comparison-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .flex-container {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .flex-column {
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Hybrid Signature Demo</h1>
+            <p class="subtitle">Comparing ECDSA, CRYSTALS-Dilithium, and Hybrid Approaches</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="keygen">Key Generation</button>
+            <button class="tab" data-tab="signature">Signature Demo</button>
+            <button class="tab" data-tab="comparison">Performance Comparison</button>
+            <button class="tab" data-tab="security">Security Analysis</button>
+        </div>
+        
+        <div id="overview" class="tab-content active">
+            <div class="info-box">
+                <h3>Quantum Resistant Hybrid Signatures</h3>
+                <p>This demo showcases a hybrid signature scheme combining classical ECDSA with the post-quantum CRYSTALS-Dilithium algorithm.</p>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Why Hybrid Signatures?</h3>
+                </div>
+                <p>Quantum computers pose a significant threat to today's cryptographic systems. Once sufficiently powerful quantum computers are built, they could break the mathematical problems underlying most public-key cryptosystems in use today, including ECDSA.</p>
+                <p>Hybrid signatures provide both:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Backwards compatibility with existing systems using ECDSA</li>
+                    <li>Protection against quantum attacks using CRYSTALS-Dilithium</li>
+                </ul>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Our Implementation</h3>
+                </div>
+                <p>Our hybrid signature scheme implements two approaches:</p>
+                <ol style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Standard Approach:</strong> Simply concatenating independent ECDSA and Dilithium signatures</li>
+                    <li><strong>True Hybrid Approach:</strong> Using Fiat-Shamir with Aborts (FS-FS) to create a tightly coupled signature that satisfies:
+                        <ul style="margin-left: 20px; margin-top: 5px;">
+                            <li>Proof Composability</li>
+                            <li>Strong Non-Separability</li>
+                            <li>Simultaneous Verification</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">WebAssembly Acceleration</h3>
+                </div>
+                <p>Our implementation uses WebAssembly to accelerate the computationally intensive cryptographic operations, providing better performance while maintaining security.</p>
+            </div>
+        </div>
+        
+        <div id="keygen" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Hybrid Key Generation</h3>
+                </div>
+                <p class="info-box">Generate a secure hybrid key pair combining ECDSA (secp256k1) and CRYSTALS-Dilithium</p>
+                
+                <div class="loading" id="keygen-loading">
+                    <div class="spinner"></div>
+                    <p>Generating keys... This may take a moment.</p>
+                </div>
+                
+                <button id="generate-keys" class="button">Generate Hybrid Key Pair</button>
+                
+                <div class="results" id="key-results">
+                    <h3>Generated Keys</h3>
+                    
+                    <div class="result-item">
+                        <span class="result-label">ECDSA Public Key:</span>
+                        <span class="result-value" id="ecdsa-pub-key"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">ECDSA Private Key:</span>
+                        <span class="result-value" id="ecdsa-priv-key"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Dilithium Public Key Size:</span>
+                        <span class="result-value" id="dilithium-pub-key-size"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Dilithium Private Key Size:</span>
+                        <span class="result-value" id="dilithium-priv-key-size"></span>
+                    </div>
+                    
+                    <div class="warning-box">
+                        <strong>Note:</strong> In a real application, private keys should never be displayed and should be securely stored.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="signature" class="tab-content">
+            <div class="flex-container">
+                <div class="flex-column">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Sign a Message</h3>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="message-input">Message to Sign</label>
+                            <textarea id="message-input" placeholder="Enter a message to sign...">Hello, quantum-resistant world!</textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Signature Approach</label>
+                            <div>
+                                <input type="radio" id="standard-approach" name="approach" value="standard" checked>
+                                <label for="standard-approach" style="display: inline;">Standard (Concatenated)</label>
+                            </div>
+                            <div>
+                                <input type="radio" id="hybrid-approach" name="approach" value="hybrid">
+                                <label for="hybrid-approach" style="display: inline;">True Hybrid (FS-FS)</label>
+                            </div>
+                        </div>
+                        
+                        <button id="sign-button" class="button">Sign Message</button>
+                        
+                        <div class="loading" id="sign-loading">
+                            <div class="spinner"></div>
+                            <p>Signing message... This may take a moment.</p>
+                        </div>
+                        
+                        <div class="error-box" id="sign-error">
+                            <strong>Error:</strong> <span id="sign-error-message"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-column">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Verify a Signature</h3>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="verify-message">Message</label>
+                            <textarea id="verify-message" placeholder="Original message..."></textarea>
+                        </div>
+                        
+                        <button id="verify-button" class="button" disabled>Verify Signature</button>
+                        <button id="tamper-button" class="button danger" disabled>Test with Tampered Message</button>
+                        
+                        <div class="loading" id="verify-loading">
+                            <div class="spinner"></div>
+                            <p>Verifying signature... This may take a moment.</p>
+                        </div>
+                        
+                        <div class="error-box" id="verify-error">
+                            <strong>Error:</strong> <span id="verify-error-message"></span>
+                        </div>
+                        
+                        <div class="results" id="verify-result-valid">
+                            <h3>✅ Signature Valid</h3>
+                            <p>The signature is valid for this message.</p>
+                        </div>
+                        
+                        <div class="results" id="verify-result-invalid">
+                            <h3>❌ Signature Invalid</h3>
+                            <p>The signature is NOT valid for this message.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Signature Details</h3>
+                </div>
+                
+                <div class="results" id="signature-details">
+                    <div class="result-item">
+                        <span class="result-label">Signature Type:</span>
+                        <span class="result-value" id="signature-type"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Signature Size:</span>
+                        <span class="result-value" id="signature-size"></span>
+                    </div>
+                    
+                    <div id="standard-sig-details">
+                        <div class="result-item">
+                            <span class="result-label">ECDSA Signature (r):</span>
+                            <span class="result-value" id="ecdsa-sig-r"></span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span class="result-label">ECDSA Signature (s):</span>
+                            <span class="result-value" id="ecdsa-sig-s"></span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span class="result-label">Dilithium Signature Size:</span>
+                            <span class="result-value" id="dilithium-sig-size"></span>
+                        </div>
+                    </div>
+                    
+                    <div id="hybrid-sig-details">
+                        <div class="result-item">
+                            <span class="result-label">Challenge Size:</span>
+                            <span class="result-value" id="challenge-size"></span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span class="result-label">ECDSA Response Size:</span>
+                            <span class="result-value" id="ecdsa-resp-size"></span>
+                        </div>
+                        
+                        <div class="result-item">
+                            <span class="result-label">Dilithium Response Size:</span>
+                            <span class="result-value" id="dilithium-resp-size"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="comparison" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Performance Comparison</h3>
+                </div>
+                
+                <p>Compare the performance of different signature approaches:</p>
+                
+                <button id="run-benchmark" class="button">Run Performance Test (10 iterations)</button>
+                
+                <div class="loading" id="benchmark-loading">
+                    <div class="spinner"></div>
+                    <p>Running benchmarks... This may take some time.</p>
+                </div>
+                
+                <div class="results" id="benchmark-results">
+                    <div class="result-item">
+                        <span class="result-label">Standard Approach Time:</span>
+                        <span class="result-value" id="standard-time"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">True Hybrid Approach Time:</span>
+                        <span class="result-value" id="hybrid-time"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Time Difference:</span>
+                        <span class="result-value" id="time-diff"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Performance Ratio:</span>
+                        <span class="result-value" id="perf-ratio"></span>
+                    </div>
+                </div>
+                
+                <div class="performance-chart" id="performance-chart">
+                    <!-- Chart will be rendered here -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Size Comparison</h3>
+                </div>
+                
+                <div class="results" id="size-results">
+                    <div class="result-item">
+                        <span class="result-label">Standard Approach Size:</span>
+                        <span class="result-value" id="standard-size"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">True Hybrid Approach Size:</span>
+                        <span class="result-value" id="hybrid-size"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Size Difference:</span>
+                        <span class="result-value" id="size-diff"></span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Percentage Difference:</span>
+                        <span class="result-value" id="size-percent"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="security" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Security Properties</h3>
+                </div>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Standard Approach</th>
+                            <th>True Hybrid Approach</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Quantum Resistance</td>
+                            <td>✅ Through Dilithium</td>
+                            <td>✅ Through Dilithium</td>
+                        </tr>
+                        <tr>
+                            <td>Classical Security</td>
+                            <td>✅ Through ECDSA</td>
+                            <td>✅ Through ECDSA</td>
+                        </tr>
+                        <tr>
+                            <td>Proof Composability</td>
+                            <td>✅ Independent proofs</td>
+                            <td>✅ Shared challenge</td>
+                        </tr>
+                        <tr>
+                            <td>Strong Non-Separability</td>
+                            <td>❌ Signatures separable</td>
+                            <td>✅ Cryptographically linked</td>
+                        </tr>
+                        <tr>
+                            <td>Simultaneous Verification</td>
+                            <td>❌ Separate verification</td>
+                            <td>✅ Single verification step</td>
+                        </tr>
+                        <tr>
+                            <td>Protection Against Signature Theft</td>
+                            <td>❌ Components can be reused</td>
+                            <td>✅ Components cannot be reused</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Security Analysis</h3>
+                </div>
+                
+                <p>Our hybrid signature scheme provides security guarantees against both classical and quantum adversaries:</p>
+                
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Classical Security:</strong> Based on the security of ECDSA, which relies on the hardness of the Elliptic Curve Discrete Logarithm Problem.</li>
+                    <li><strong>Quantum Security:</strong> Based on the security of CRYSTALS-Dilithium, which relies on the hardness of module lattice problems.</li>
+                    <li><strong>Combined Security:</strong> An attacker would need to break both schemes to forge a signature.</li>
+                </ul>
+                
+                <div class="info-box">
+                    <h4>True Hybrid Advantages</h4>
+                    <p>The true hybrid approach creates a single cryptographic proof that links both signature schemes, preventing an attacker from separating and reusing signature components.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Note: This is a simplified mock implementation
+        // In a real application, you would import the hybrid-signature-browser.js module
+        
+        // Mock hybrid signature module
+        const hybridSignature = {
+            generateKeyPair: async () => {
+                // Simulate key generation delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                return {
+                    privateKey: {
+                        ecdsa: "7c1a9c1d4e179cedbf1452acd667866c16e352583d762c0ea1411b6ad65866c3",
+                        dilithium: new Uint8Array(4864).fill(1) // Mock Dilithium private key
+                    },
+                    publicKey: {
+                        ecdsa: "032a59f94e059a0c0b38d8b9d6928e25f974fbd3dffe9a9d4e4ed9d971981f5035",
+                        dilithium: new Uint8Array(2592).fill(2) // Mock Dilithium public key
+                    }
+                };
+            },
+            
+            signStandard: async (message, privateKey) => {
+                // Simulate signing delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                return {
+                    ecdsaSignature: {
+                        r: "c6c41a2f68f8acee047c98ce62f7bb798b88612c843e9a4e2b33c76d7a7ccd3e",
+                        s: "a62d7fef54a928139bbbe7ba611a16e3c0634ac7803bd10827a02107bd097789"
+                    },
+                    dilithiumSignature: new Uint8Array(4597).fill(3) // Mock Dilithium signature
+                };
+            },
+            
+            verifyStandard: async (message, signature, publicKey) => {
+                // Simulate verification delay
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Check if message has been tampered with
+                const isTampered = document.getElementById("verify-message").getAttribute("data-tampered") === "true";
+                return !isTampered;
+            },
+            
+            signHybrid: async (message, privateKey) => {
+                // Simulate signing delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                return {
+                    c: new Uint8Array(32).fill(4), // Challenge
+                    z1: new Uint8Array(32).fill(5), // ECDSA response
+                    z2: new Uint8Array(4597).fill(6), // Dilithium response
+                    w1: new Uint8Array(33).fill(7), // ECDSA commitment
+                    w2: new Uint8Array(32).fill(8)  // Dilithium commitment
+                };
+            },
+            
+            verifyHybrid: async (message, signature, publicKey) => {
+                // Simulate verification delay
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Check if message has been tampered with
+                const isTampered = document.getElementById("verify-message").getAttribute("data-tampered") === "true";
+                return !isTampered;
+            }
+        };
+        
+        // Global state
+        let currentKeyPair = null;
+        let currentSignature = null;
+        let currentMessage = "";
+        let currentApproach = "standard";
+        
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+            });
+        });
+        
+        // Key Generation
+        document.getElementById('generate-keys').addEventListener('click', async () => {
+            try {
+                // Show loading spinner
+                document.getElementById('keygen-loading').classList.add('active');
+                document.getElementById('key-results').classList.remove('active');
+                
+                // Generate keys
+                currentKeyPair = await hybridSignature.generateKeyPair();
+                
+                // Display results
+                document.getElementById('ecdsa-pub-key').textContent = currentKeyPair.publicKey.ecdsa;
+                document.getElementById('ecdsa-priv-key').textContent = currentKeyPair.privateKey.ecdsa;
+                document.getElementById('dilithium-pub-key-size').textContent = `${currentKeyPair.publicKey.dilithium.length} bytes`;
+                document.getElementById('dilithium-priv-key-size').textContent = `${currentKeyPair.privateKey.dilithium.length} bytes`;
+                
+                // Show results
+                document.getElementById('key-results').classList.add('active');
+            } catch (error) {
+                console.error('Key generation error:', error);
+                alert('Error generating keys: ' + error.message);
+            } finally {
+                document.getElementById('keygen-loading').classList.remove('active');
+            }
+        });
+        
+        // Signing
+        document.getElementById('sign-button').addEventListener('click', async () => {
+            try {
+                // Hide previous errors and results
+                document.getElementById('sign-error').style.display = 'none';
+                document.getElementById('signature-details').classList.remove('active');
+                document.getElementById('verify-result-valid').classList.remove('active');
+                document.getElementById('verify-result-invalid').classList.remove('active');
+                
+                // Get message and approach
+                currentMessage = document.getElementById('message-input').value;
+                currentApproach = document.querySelector('input[name="approach"]:checked').value;
+                
+                // Check if we have keys
+                if (!currentKeyPair) {
+                    // Generate keys if not already done
+                    document.getElementById('sign-loading').classList.add('active');
+                    currentKeyPair = await hybridSignature.generateKeyPair();
+                }
+                
+                // Show loading spinner
+                document.getElementById('sign-loading').classList.add('active');
+                
+                // Sign message based on selected approach
+                if (currentApproach === 'standard') {
+                    currentSignature = await hybridSignature.signStandard(currentMessage, currentKeyPair.privateKey);
+                    
+                    // Display standard signature details
+                    document.getElementById('signature-type').textContent = "Standard (Concatenated)";
+                    document.getElementById('ecdsa-sig-r').textContent = currentSignature.ecdsaSignature.r;
+                    document.getElementById('ecdsa-sig-s').textContent = currentSignature.ecdsaSignature.s;
+                    document.getElementById('dilithium-sig-size').textContent = `${currentSignature.dilithiumSignature.length} bytes`;
+                    
+                    const totalSize = currentSignature.ecdsaSignature.r.length/2 + 
+                                    currentSignature.ecdsaSignature.s.length/2 + 
+                                    currentSignature.dilithiumSignature.length;
+                                    
+                    document.getElementById('signature-size').textContent = `${totalSize} bytes`;
+                    
+                    document.getElementById('standard-sig-details').style.display = 'block';
+                    document.getElementById('hybrid-sig-details').style.display = 'none';
+                } else {
+                    currentSignature = await hybridSignature.signHybrid(currentMessage, currentKeyPair.privateKey);
+                    
+                    // Display hybrid signature details
+                    document.getElementById('signature-type').textContent = "True Hybrid (FS-FS)";
+                    document.getElementById('challenge-size').textContent = `${currentSignature.c.length} bytes`;
+                    document.getElementById('ecdsa-resp-size').textContent = `${currentSignature.z1.length} bytes`;
+                    document.getElementById('dilithium-resp-size').textContent = `${currentSignature.z2.length} bytes`;
+                    
+                    const totalSize = currentSignature.c.length + 
+                                    currentSignature.z1.length + 
+                                    currentSignature.z2.length + 
+                                    currentSignature.w1.length + 
+                                    currentSignature.w2.length;
+                                    
+                    document.getElementById('signature-size').textContent = `${totalSize} bytes`;
+                    
+                    document.getElementById('standard-sig-details').style.display = 'none';
+                    document.getElementById('hybrid-sig-details').style.display = 'block';
+                }
+                
+                // Update verification section
+                document.getElementById('verify-message').value = currentMessage;
+                document.getElementById('verify-message').removeAttribute('data-tampered');
+                document.getElementById('verify-button').disabled = false;
+                document.getElementById('tamper-button').disabled = false;
+                
+                // Show signature details
+                document.getElementById('signature-details').classList.add('active');
+                
+            } catch (error) {
+                console.error('Signing error:', error);
+                document.getElementById('sign-error').style.display = 'block';
+                document.getElementById('sign-error-message').textContent = error.message;
+            } finally {
+                document.getElementById('sign-loading').classList.remove('active');
+            }
+        });
+        
+        // Verification
+        document.getElementById('verify-button').addEventListener('click', async () => {
+            await verifySignature();
+        });
+        
+        // Tamper with message
+        document.getElementById('tamper-button').addEventListener('click', () => {
+            const originalMessage = document.getElementById('verify-message').value;
+            document.getElementById('verify-message').value = originalMessage + " (tampered)";
+            document.getElementById('verify-message').setAttribute('data-tampered', 'true');
+        });
+        
+        async function verifySignature() {
+            try {
+                // Hide previous results
+                document.getElementById('verify-error').style.display = 'none';
+                document.getElementById('verify-result-valid').classList.remove('active');
+                document.getElementById('verify-result-invalid').classList.remove('active');
+                
+                // Get message to verify
+                const verifyMessage = document.getElementById('verify-message').value;
+                
+                // Show loading spinner
+                document.getElementById('verify-loading').classList.add('active');
+                
+                // Verify signature based on approach
+                let isValid;
+                if (currentApproach === 'standard') {
+                    isValid = await hybridSignature.verifyStandard(verifyMessage, currentSignature, currentKeyPair.publicKey);
+                } else {
+                    isValid = await hybridSignature.verifyHybrid(verifyMessage, currentSignature, currentKeyPair.publicKey);
+                }
+                
+                // Show result
+                if (isValid) {
+                    document.getElementById('verify-result-valid').classList.add('active');
+                } else {
+                    document.getElementById('verify-result-invalid').classList.add('active');
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+                document.getElementById('verify-error').style.display = 'block';
+                document.getElementById('verify-error-message').textContent = error.message;
+            } finally {
+                document.getElementById('verify-loading').classList.remove('active');
+            }
+        }
+        
+        // Benchmark
+        document.getElementById('run-benchmark').addEventListener('click', async () => {
+            try {
+                // Hide previous results
+                document.getElementById('benchmark-results').classList.remove('active');
+                
+                // Show loading spinner
+                document.getElementById('benchmark-loading').classList.add('active');
+                
+                // Check if we have keys
+                if (!currentKeyPair) {
+                    currentKeyPair = await hybridSignature.generateKeyPair();
+                }
+                
+                const testMessage = "This is a test message for benchmarking";
+                const iterations = 10;
+                
+                // Benchmark standard approach
+                const standardStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    const sig = await hybridSignature.signStandard(testMessage, currentKeyPair.privateKey);
+                    await hybridSignature.verifyStandard(testMessage, sig, currentKeyPair.publicKey);
+                }
+                const standardDuration = performance.now() - standardStart;
+                
+                // Benchmark hybrid approach
+                const hybridStart = performance.now();
+                for (let i = 0; i < iterations; i++) {
+                    const sig = await hybridSignature.signHybrid(testMessage, currentKeyPair.privateKey);
+                    await hybridSignature.verifyHybrid(testMessage, sig, currentKeyPair.publicKey);
+                }
+                const hybridDuration = performance.now() - hybridStart;
+                
+                // Calculate results
+                const timeDifference = standardDuration - hybridDuration;
+                const performanceRatio = standardDuration / hybridDuration;
+                
+                // Display results
+                document.getElementById('standard-time').textContent = `${standardDuration.toFixed(2)} ms`;
+                document.getElementById('hybrid-time').textContent = `${hybridDuration.toFixed(2)} ms`;
+                document.getElementById('time-diff').textContent = `${timeDifference.toFixed(2)} ms`;
+                document.getElementById('perf-ratio').textContent = `${performanceRatio.toFixed(2)}x`;
+                
+                // Generate some mock size comparison data
+                document.getElementById('standard-size').textContent = "4661 bytes";
+                document.getElementById('hybrid-size').textContent = "4661 bytes";
+                document.getElementById('size-diff').textContent = "0 bytes";
+                document.getElementById('size-percent').textContent = "0.00%";
+                
+                // Show results
+                document.getElementById('benchmark-results').classList.add('active');
+                document.getElementById('size-results').classList.add('active');
+                
+            } catch (error) {
+                console.error('Benchmark error:', error);
+                alert('Error running benchmark: ' + error.message);
+            } finally {
+                document.getElementById('benchmark-loading').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

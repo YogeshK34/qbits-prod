@@ -106,14 +106,18 @@ function uint8ArrayToHex(bytes: Uint8Array): string {
 export class DilithiumAdapter {
   // Initialize the WebAssembly module
   static async init() {
-    await dilithium.init();
-    console.log('Dilithium WebAssembly module initialized');
+    if (typeof dilithium.init === 'function') {
+      await dilithium.init();
+      console.log('Dilithium WebAssembly module initialized');
+    } else {
+      console.log('Dilithium does not require initialization');
+    }
     return new DilithiumAdapter();
   }
   
   keyGen() {
     // Use Dilithium2 security level (NIST security level 2)
-    const { publicKey, privateKey } = dilithium.keyGen();
+    const { publicKey, privateKey } = dilithium.keyPair();
     return { publicKey, privateKey };
   }
   
@@ -130,7 +134,7 @@ export class DilithiumAdapter {
     // In a real implementation, we'd use Dilithium's internal response calculation
     // We simulate this by creating a signature over the challenge concatenated with the randomness
     const message = concatUint8Arrays(challenge, randomness);
-    return dilithium.sign(privateKey, message);
+    return dilithium.signDetached(privateKey, message);
   }
   
   // Recover the commitment from a response for verification
@@ -151,7 +155,7 @@ export class DilithiumAdapter {
       // In a real implementation, we would verify the response directly
       // For now, we'll check if the response is a valid signature for some message
       const message = sha256(challenge); // Simulate the message used in signing
-      return dilithium.verify(publicKey, message, response);
+      return dilithium.verifyDetached(publicKey, message, response);
     } catch (error) {
       console.error('Dilithium verification error:', error);
       return false;
@@ -160,12 +164,12 @@ export class DilithiumAdapter {
   
   // Standard sign function for comparison with the hybrid approach
   sign(privateKey: Uint8Array, message: Uint8Array): Uint8Array {
-    return dilithium.sign(privateKey, message);
+    return dilithium.signDetached(privateKey, message);
   }
   
   // Standard verify function for comparison with the hybrid approach
   standardVerify(publicKey: Uint8Array, message: Uint8Array, signature: Uint8Array): boolean {
-    return dilithium.verify(publicKey, message, signature);
+    return dilithium.verifyDetached(publicKey, message, signature);
   }
 }
 
