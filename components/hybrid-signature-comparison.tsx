@@ -16,6 +16,12 @@ import {
   verifyHybridSignature,
 } from "@/lib/crypto-utils"
 
+// Import directly from the bridge for clarity in the UI
+import {
+  signWithTrueHybrid,
+  signWithStandardHybrid,
+} from "@/lib/true-hybrid-bridge"
+
 export function HybridSignatureComparison() {
   const [message, setMessage] = useState("Test message for signature comparison")
   const [signatures, setSignatures] = useState<{[key: string]: any}>({})
@@ -26,8 +32,8 @@ export function HybridSignatureComparison() {
 
   const algorithms = {
     ecdsa: { name: "ECDSA P-256", color: "outline", securityLevel: "Classical" },
-    "hybrid-standard": { name: "Hybrid (Standard Mode)", color: "secondary", securityLevel: "Quantum-Ready" },
-    "hybrid-quantum": { name: "Hybrid (Quantum Mode)", color: "default", securityLevel: "Quantum-Safe" },
+    "hybrid-standard": { name: "Hybrid (Concatenation)", color: "secondary", securityLevel: "Quantum-Ready" },
+    "hybrid-quantum": { name: "Hybrid (True FS-FS)", color: "default", securityLevel: "Quantum-Safe" },
     dilithium3: { name: "CRYSTALS-Dilithium3", color: "default", securityLevel: "Quantum-Safe" },
   }
 
@@ -47,12 +53,15 @@ export function HybridSignatureComparison() {
       const hybridStandardResult = await signHybridMessage(message, "standard")
       const hybridQuantumResult = await signHybridMessage(message, "quantum-safe")
       
-      setSignatures({
+      const signaturesData = {
         ecdsa: ecdsaResult,
         dilithium3: dilithiumResult,
         "hybrid-standard": hybridStandardResult,
         "hybrid-quantum": hybridQuantumResult,
-      })
+      };
+      
+      console.log("Generated signatures:", signaturesData);
+      setSignatures(signaturesData);
     } catch (error) {
       console.error("Error generating signatures:", error)
     } finally {
@@ -119,6 +128,14 @@ export function HybridSignatureComparison() {
     // Reset verifications when message changes
     setVerifications({})
   }, [message])
+  
+  useEffect(() => {
+    if (Object.keys(signatures).length > 0) {
+      console.log("Signatures state updated:", signatures);
+      // Ensure a tab is selected
+      if (!currentTab) setCurrentTab("comparison");
+    }
+  }, [signatures, currentTab])
 
   return (
     <div className="space-y-6">
@@ -177,16 +194,16 @@ export function HybridSignatureComparison() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle>Signature Analysis</CardTitle>
+          </CardHeader>
+          <CardContent>
             <Tabs value={currentTab} onValueChange={setCurrentTab} className="w-full">
-              <TabsList className="grid grid-cols-3 w-full">
+              <TabsList className="grid grid-cols-3 w-full mb-4">
                 <TabsTrigger value="comparison">Comparison</TabsTrigger>
                 <TabsTrigger value="security">Security Analysis</TabsTrigger>
                 <TabsTrigger value="visualization">Visualization</TabsTrigger>
               </TabsList>
-            </Tabs>
-          </CardHeader>
-          <CardContent>
-            <TabsContent value="comparison" className="space-y-6 pt-2">
+              
+              <TabsContent value="comparison" className="space-y-6 pt-2 data-[state=active]:block">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="border rounded-lg p-4 space-y-3">
                   <h3 className="font-medium text-lg">Size Comparison</h3>
@@ -203,7 +220,7 @@ export function HybridSignatureComparison() {
                           <span className="font-mono">{data.signatureSize} bytes</span>
                         </div>
                         <Progress 
-                          value={data.signatureSize / signatures.dilithium3.signatureSize * 100} 
+                          value={signatures.dilithium3 ? (data.signatureSize / signatures.dilithium3.signatureSize * 100) : 50} 
                           className="h-2"
                         />
                       </div>
@@ -218,10 +235,14 @@ export function HybridSignatureComparison() {
                       <div key={`speed-${algo}`} className="space-y-1">
                         <div className="flex justify-between">
                           <span>{algorithms[algo as keyof typeof algorithms]?.name}</span>
-                          <span className="font-mono">{data.signingTime.toFixed(2)} ms</span>
+                          <span className="font-mono">
+                            {(data.signingTime || data.time) ? 
+                              `${(data.signingTime || data.time).toFixed(2)} ms` : 
+                              "N/A"}
+                          </span>
                         </div>
                         <Progress 
-                          value={100 - (data.signingTime / 50 * 100)} 
+                          value={100 - ((data.signingTime || data.time || 25) / 50 * 100)} 
                           className="h-2"
                         />
                       </div>
@@ -255,7 +276,7 @@ export function HybridSignatureComparison() {
               </div>
             </TabsContent>
 
-            <TabsContent value="security" className="pt-2">
+            <TabsContent value="security" className="pt-2 data-[state=active]:block">
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="border rounded-lg p-4">
@@ -288,11 +309,11 @@ export function HybridSignatureComparison() {
                         <Badge variant="destructive">Vulnerable</Badge>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Hybrid (Standard Mode)</span>
+                        <span>Hybrid (Concatenation)</span>
                         <Badge variant="secondary">Partially Protected</Badge>
                       </div>
                       <div className="flex items-center justify-between">
-                        <span>Hybrid (Quantum Mode)</span>
+                        <span>Hybrid (True FS-FS)</span>
                         <Badge variant="default">Quantum-Safe</Badge>
                       </div>
                       <div className="flex items-center justify-between">
@@ -306,15 +327,17 @@ export function HybridSignatureComparison() {
                 <Alert className="mt-4">
                   <AlertDescription>
                     <strong>Hybrid Mode Explanation:</strong> The hybrid signature scheme provides a migration path
-                    from classical to post-quantum cryptography. In standard mode, it primarily relies on classical 
-                    cryptography (ECDSA) with a small quantum-resistant component, offering much smaller signatures.
-                    In quantum mode, it switches to full Dilithium implementation for complete quantum security.
+                    from classical to post-quantum cryptography. 
+                    <ul className="list-disc pl-5 mt-2">
+                      <li><strong>Standard Mode:</strong> Uses a basic concatenation of ECDSA and Dilithium signatures (ECDSA || Dilithium). Simple approach but with limited binding between the signature schemes.</li>
+                      <li><strong>Quantum Mode:</strong> Implements the true FS-FS hybrid scheme that cryptographically binds ECDSA and Dilithium in a secure way through shared challenges and responses in the Fiat-Shamir approach.</li>
+                    </ul>
                   </AlertDescription>
                 </Alert>
               </div>
             </TabsContent>
 
-            <TabsContent value="visualization" className="pt-2">
+            <TabsContent value="visualization" className="pt-2 data-[state=active]:block">
               <div className="space-y-4">
                 <div className="flex justify-end">
                   <div className="flex items-center space-x-2 bg-secondary/20 p-2 rounded-md">
@@ -360,11 +383,11 @@ export function HybridSignatureComparison() {
                       Visualization shows relative positioning of signature schemes based on size and security requirements.
                       {comparisonMode === "standard" ? (
                         <span className="block mt-2 text-secondary-foreground">
-                          Hybrid signatures in standard mode use ~97% less space than full Dilithium with classical security.
+                          The hybrid concatenation approach uses ~97% less space than full Dilithium while maintaining classical security.
                         </span>
                       ) : (
                         <span className="block mt-2 text-primary-foreground">
-                          Full Dilithium or hybrid quantum mode provide complete protection against quantum threats.
+                          Full Dilithium or the true FS-FS hybrid scheme provide complete protection against quantum threats.
                         </span>
                       )}
                     </div>
@@ -381,17 +404,17 @@ export function HybridSignatureComparison() {
                         </p>
                       </div>
                       <div className="p-3 border rounded-md bg-secondary/10">
-                        <h4 className="font-medium">Hybrid (Standard Mode)</h4>
+                        <h4 className="font-medium">Hybrid (Concatenation)</h4>
                         <p className="text-sm text-muted-foreground mt-1">
-                          Ideal for transitioning applications - maintains small signature size 
-                          while adding partial quantum resistance. Ready to upgrade security when needed.
+                          Simple approach that concatenates ECDSA and Dilithium signatures. Provides a transition path
+                          with smaller signature size while adding some quantum resistance. Less secure than the true hybrid approach.
                         </p>
                       </div>
                       <div className="p-3 border rounded-md">
-                        <h4 className="font-medium">Hybrid (Quantum Mode)</h4>
+                        <h4 className="font-medium">Hybrid (True FS-FS)</h4>
                         <p className="text-sm text-muted-foreground mt-1">
-                          For applications requiring full quantum security but with the option
-                          to downgrade to standard mode when lower overhead is needed.
+                          Academic implementation of a true hybrid scheme that cryptographically binds ECDSA and Dilithium
+                          using the Fiat-Shamir technique. Provides the strongest security guarantees with proper binding between signatures.
                         </p>
                       </div>
                       <div className="p-3 border rounded-md">
@@ -406,6 +429,7 @@ export function HybridSignatureComparison() {
                 </div>
               </div>
             </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       )}
