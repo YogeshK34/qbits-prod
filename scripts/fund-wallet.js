@@ -1,16 +1,29 @@
 const hre = require("hardhat")
 
 async function main() {
+  // Look for Ethereum address in arguments
   const args = process.argv.slice(2)
-  const walletAddress = args[0]
-  const amount = args[1] || "10.0"
+  let walletAddress = null;
+  let amount = "100.0" // Default to 100 ETH
+  
+  // Look for an Ethereum address pattern in the arguments
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg.startsWith('0x') && arg.length === 42) {
+      walletAddress = arg;
+      // Check if next argument is a number for the amount
+      if (args[i+1] && !isNaN(parseFloat(args[i+1]))) {
+        amount = args[i+1];
+      }
+      break;
+    }
+  }
 
   if (!walletAddress) {
-    console.log("Usage: npx hardhat run scripts/fund-wallet.js --network localhost -- <wallet_address> [amount]")
+    console.log("Usage: npx hardhat run scripts/fund-wallet.js --network localhost <wallet_address> [amount]")
     console.log(
-      "Example: npx hardhat run scripts/fund-wallet.js --network localhost -- 0x2a919c9cd6f4128a854259ecdfccba7c651d0034 5.0",
+      "Example: npx hardhat run scripts/fund-wallet.js --network localhost 0x2a919c9cd6f4128a854259ecdfccba7c651d0034 5.0",
     )
-    console.log("\nNote: Use '--' before arguments to separate them from Hardhat flags")
     return
   }
 

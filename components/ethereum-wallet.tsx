@@ -101,27 +101,43 @@ export function EthereumWallet() {
     try {
       console.log(`[v0] Funding ${wallet.address} with ${fundingAmount} ETH from ${selectedHardhatAccount}`)
 
-      // In a real implementation, you would:
-      // 1. Create a transaction from hardhat account to wallet address
-      // 2. Sign it with hardhat's private key
-      // 3. Broadcast to network
+      // Call the fund-account.js script through an API endpoint
+      const response = await fetch('/api/fund-account', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: selectedHardhatAccount,
+          to: wallet.address,
+          amount: fundingAmount,
+        }),
+      });
 
-      // For now, simulate the funding by updating balances
-      const currentBalance = Number.parseFloat(wallet.balance)
-      const fundAmount = Number.parseFloat(fundingAmount)
-      const newBalance = (currentBalance + fundAmount).toString()
+      if (!response.ok) {
+        const error = await response.text();
+        throw new Error(error);
+      }
 
-      setWallet({ ...wallet, balance: newBalance })
-
-      // Update hardhat balance
-      const currentHardhatBalance = Number.parseFloat(hardhatBalance)
-      const newHardhatBalance = (currentHardhatBalance - fundAmount - 0.001).toString() // Subtract gas
-      setHardhatBalance(newHardhatBalance)
-
-      alert(`✅ Funded wallet with ${fundingAmount} ETH from Hardhat account!`)
+      const data = await response.json();
+      console.log('[v0] Funding result:', data);
+      
+      // Update the wallet balance
+      try {
+        const actualBalance = await getBalance(wallet.address)
+        setWallet((prev) => (prev ? { ...prev, balance: actualBalance } : null))
+        
+        // Update hardhat balance too
+        const newHardhatBalance = await getBalance(selectedHardhatAccount)
+        setHardhatBalance(newHardhatBalance)
+        
+        alert(`✅ Funded wallet with ${fundingAmount} ETH from Hardhat account!`)
+      } catch (error) {
+        console.error("Failed to update balances after funding:", error)
+      }
     } catch (error) {
       console.error("Funding failed:", error)
-      alert("❌ Failed to fund wallet")
+      alert(`❌ Failed to fund wallet: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setIsFunding(false)
     }
@@ -355,7 +371,7 @@ export function EthereumWallet() {
       alert(`✅ Transaction sent successfully! Hash: ${hash}`)
     } catch (error) {
       console.error("Transaction broadcast failed:", error)
-      alert(`❌ Failed to send transaction: ${error.message}`)
+      alert(`❌ Failed to send transaction: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       setIsBroadcasting(false)
     }

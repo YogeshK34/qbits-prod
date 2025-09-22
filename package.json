@@ -13,7 +13,15 @@
     "test-dilithium-api": "node scripts/dilithium-api-test.js",
     "test-hybrid-wasm-prod": "node -e \"require('./lib/hybrid-signature-wasm.js')\"",
     "test-hybrid-final": "node lib/hybrid-signature-wasm-final.js",
-    "demo-hybrid-wasm": "node scripts/run-hybrid-wasm-demo.js"
+    "demo-hybrid-wasm": "node scripts/run-hybrid-wasm-demo.js",
+    "hardhat": "node scripts/start-hardhat-node.js",
+    "hardhat-node": "hardhat node",
+    "hardhat-shell": "./scripts/run-hardhat.sh",
+    "hardhat-accounts": "hardhat accounts",
+    "fund": "hardhat run scripts/fund-account.js --network hardhat",
+    "check-balance": "hardhat run scripts/check-balance.js --network hardhat",
+    "test-tx": "hardhat run scripts/test-hybrid-transaction.js --network hardhat",
+    "verify-sig": "node scripts/verify-hybrid-signature.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -74,11 +82,13 @@
     "zod": "3.25.67"
   },
   "devDependencies": {
+    "@nomiclabs/hardhat-ethers": "^2.2.3",
     "@tailwindcss/postcss": "^4.1.9",
     "@types/elliptic": "^6.4.18",
     "@types/node": "^22",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "ethers": "^5.8.0",
     "postcss": "^8.5",
     "tailwindcss": "^4.1.9",
     "ts-node": "^10.9.2",

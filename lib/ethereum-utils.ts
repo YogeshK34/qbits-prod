@@ -109,15 +109,30 @@ export async function sendTransaction(signedTx: any): Promise<string> {
 
     console.log("[v0] Sending transaction:", rawTx)
 
-    // For demo purposes, we'll simulate a successful transaction
-    // In a real implementation, you'd need to properly encode and sign the transaction
-    const mockTxHash = "0x" + Math.random().toString(16).substr(2, 64)
+    // Actually send the transaction to the Hardhat node
+    const response = await fetch("http://localhost:8545", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "eth_sendRawTransaction",
+        params: [signedTx.signedTransaction], // Use the signed transaction provided
+        id: 6,
+      }),
+    })
 
-    // Simulate network delay
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-
-    console.log("[v0] Transaction simulated with hash:", mockTxHash)
-    return mockTxHash
+    const result = await response.json()
+    
+    if (result.error) {
+      console.error("[v0] Transaction error:", result.error)
+      throw new Error(result.error.message || "Transaction failed")
+    }
+    
+    const txHash = result.result
+    console.log("[v0] Transaction sent with hash:", txHash)
+    return txHash
   } catch (error) {
     console.error("Failed to send transaction:", error)
     throw error
