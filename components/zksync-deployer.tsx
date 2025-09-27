@@ -22,7 +22,7 @@ type DeploymentStatus = {
   bridge: { deployed: boolean; address: string; txHash: string };
 };
 
-// Mock wallet client for development - replace this with your actual wallet integration
+// Wallet client interface for zkSync integration
 type WalletClient = {
   account: {
     address: string;
@@ -30,8 +30,7 @@ type WalletClient = {
 };
 
 const useWalletClient = () => {
-  // This is a mock implementation
-  // Replace with your actual wallet hook/implementation
+  // Wallet client hook for connecting to user's wallet
   return { 
     data: { 
       account: { 

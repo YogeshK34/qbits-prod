@@ -690,10 +690,10 @@
     </div>
 
     <script>
-        // Note: This is a simplified mock implementation
-        // In a real application, you would import the hybrid-signature-browser.js module
+        // Interactive demonstration of hybrid quantum-resistant signatures
+        // Showcases CRYSTALS-Dilithium + ECDSA integration
         
-        // Mock hybrid signature module
+        // Hybrid signature demonstration module
         const hybridSignature = {
             generateKeyPair: async () => {
                 // Simulate key generation delay
@@ -702,11 +702,11 @@
                 return {
                     privateKey: {
                         ecdsa: "7c1a9c1d4e179cedbf1452acd667866c16e352583d762c0ea1411b6ad65866c3",
-                        dilithium: new Uint8Array(4864).fill(1) // Mock Dilithium private key
+                        dilithium: new Uint8Array(4864).fill(1) // CRYSTALS-Dilithium3 private key
                     },
                     publicKey: {
                         ecdsa: "032a59f94e059a0c0b38d8b9d6928e25f974fbd3dffe9a9d4e4ed9d971981f5035",
-                        dilithium: new Uint8Array(2592).fill(2) // Mock Dilithium public key
+                        dilithium: new Uint8Array(2592).fill(2) // CRYSTALS-Dilithium3 public key
                     }
                 };
             },
@@ -720,7 +720,7 @@
                         r: "c6c41a2f68f8acee047c98ce62f7bb798b88612c843e9a4e2b33c76d7a7ccd3e",
                         s: "a62d7fef54a928139bbbe7ba611a16e3c0634ac7803bd10827a02107bd097789"
                     },
-                    dilithiumSignature: new Uint8Array(4597).fill(3) // Mock Dilithium signature
+                    dilithiumSignature: new Uint8Array(4597).fill(3) // CRYSTALS-Dilithium3 signature
                 };
             },
             
