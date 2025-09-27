@@ -1,0 +1,15 @@
+{
+  "compilerSource": "binary",
+  "settings": {
+    "isSystem": false,
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "metadata": {
+      "bytecodeHash": "ipfs"
+    }
+  },
+  "contractsDir": "./contracts",
+  "artifactsDir": "./zkartifacts"
+}

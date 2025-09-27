@@ -53,25 +53,22 @@ module.exports = {
         accountsBalance: "10000000000000000000000" // 10,000 ETH
       }
     },
-    // zkSync Era Testnet
+    // zkSync Era Testnet (Sepolia)
     zkSyncTestnet: {
-      url: "https://testnet.era.zksync.dev",
-      ethNetwork: "goerli", // Base L1 network
+      url: process.env.ZKSYNC_TESTNET_RPC_URL || "https://sepolia.era.zksync.dev",
+      ethNetwork: process.env.GOERLI_RPC_URL || "https://ethereum-sepolia.publicnode.com", // Base L1 network
       zksync: true,
-      chainId: 280,
-      accounts: {
-        mnemonic: "test test test test test test test test test test test junk"
-      }
+      chainId: 300, // zkSync Era Sepolia testnet
+      accounts: process.env.TESTNET_PRIVATE_KEY ? [process.env.TESTNET_PRIVATE_KEY] : 
+               process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
     },
     // zkSync Era Mainnet
     zkSyncEra: {
-      url: "https://mainnet.era.zksync.io",
+      url: process.env.ZKSYNC_MAINNET_RPC_URL || "https://mainnet.era.zksync.io",
       ethNetwork: "mainnet",
       zksync: true,
       chainId: 324,
-      accounts: {
-        mnemonic: process.env.MNEMONIC || "test test test test test test test test test test test junk"
-      }
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
     },
     // Deprecated - keeping for reference only
     polygonZkEVMTestnet: {

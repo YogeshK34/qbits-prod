@@ -113,6 +113,42 @@
       "artifacts": [
         "HybridQuantumWallet"
       ]
+    },
+    "/home/yogesh/Documents/qubit-wallet-tests/crystal-dilithium-check/contracts/HelloZkSync.sol": {
+      "lastModificationDate": 1758963613087,
+      "contentHash": "7147ac024233091035db2894180b2fa9",
+      "sourceName": "contracts/HelloZkSync.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "HelloZkSync"
+      ]
     }
   }
 }
