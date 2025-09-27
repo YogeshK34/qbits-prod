@@ -13,7 +13,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex-shrink-0">
             <Link href="/" className="flex items-center">
-              <span className="font-bold text-xl">Quantum Wallet</span>
+              <span className="font-bold text-xl">Qbit Wallet</span>
               <span className="ml-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xs px-2 py-1 rounded">Beta</span>
             </Link>
           </div>
