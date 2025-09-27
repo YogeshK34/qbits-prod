@@ -1,0 +1,28 @@
+{
+  "network": "zkSyncEraSepolia",
+  "deployedBy": "0xA04F0926602D60af4Fc35259AE462209C5CDb625",
+  "timestamp": "2025-09-27T10:04:56.738Z",
+  "contracts": {
+    "DilithiumVerifier": {
+      "address": "0xeB411285342bB6f84D86C8ef820Faf8eDf22f2b1",
+      "txHash": "0x9435ba9f5b53d7cb04cfc9a26c730ee6edacb9300bbde2b70b07d0fc59b1c678"
+    },
+    "HybridQuantumWallet": {
+      "address": "0x6B1daEb31D7E1Eb02f9984de21B9515735188bF2",
+      "txHash": "0x73c959a6f02ed595d86947662e1e46bf3997057277c4b57ee9277704cc29934f",
+      "constructorArgs": [
+        "0xeB411285342bB6f84D86C8ef820Faf8eDf22f2b1"
+      ]
+    },
+    "QuantumBridge": {
+      "address": "0x5b32eb2e84d636C77C7Bb116A2e068E8383758a0",
+      "txHash": "0xd7810c7b9767cfc4d041ca82c65ba6f58f168e23f24b9d781b0657ed874d7a54",
+      "constructorArgs": [
+        "0xeB411285342bB6f84D86C8ef820Faf8eDf22f2b1",
+        "0x6B1daEb31D7E1Eb02f9984de21B9515735188bF2",
+        "0x0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "genesisStateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}
