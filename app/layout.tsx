@@ -7,8 +7,8 @@ import { ThemeProvider } from '@/components/theme-provider'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Quantum-Resistant Wallet',
-  description: 'Hybrid ECDSA + Dilithium Quantum-Resistant Wallet on zkSync Era',
+  title: 'Hybrid Signature Demo - Quantum-Resistant Wallet',
+  description: 'Interactive demo of ECDSA + Dilithium Quantum-Resistant Wallet on zkSync Era',
   generator: 'v0.app',
 }
 
@@ -26,7 +26,7 @@ export default function RootLayout({
             {children}
           </main>
           <footer className="mt-8 py-4 text-center text-sm text-gray-500">
-            <p>Quantum-Resistant Wallet Demo — Built on zkSync Era — {new Date().getFullYear()}</p>
+            <p>Hybrid ECDSA + Dilithium Signature Demo — Quantum-Resistant zkSync Era Transactions — {new Date().getFullYear()}</p>
           </footer>
           <Analytics />
         </ThemeProvider>

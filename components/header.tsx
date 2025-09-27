@@ -20,11 +20,11 @@ export default function Header() {
           
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-4">
-            <Link href="/" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">
-              Home
-            </Link>
-            <Link href="/hybrid-demo" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">
+            <Link href="/" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100 text-blue-600">
               Hybrid Demo
+            </Link>
+            <Link href="/wallet-setup" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">
+              Basic Wallet
             </Link>
             <Link href="https://sepolia.explorer.zksync.io/" target="_blank" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">
               zkSync Explorer
@@ -73,17 +73,17 @@ export default function Header() {
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             <Link 
               href="/" 
-              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link 
-              href="/hybrid-demo" 
-              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100"
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 text-blue-600"
               onClick={() => setIsMenuOpen(false)}
             >
               Hybrid Demo
+            </Link>
+            <Link 
+              href="/wallet-setup" 
+              className="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Basic Wallet
             </Link>
             <Link 
               href="https://sepolia.explorer.zksync.io/" 
