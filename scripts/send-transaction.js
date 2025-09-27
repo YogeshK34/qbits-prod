@@ -11,8 +11,8 @@ async function main() {
   const [sender] = await ethers.getSigners();
   
   // Use a default recipient (Account #1)
-  const recipientAddress = "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"; // Hardhat's second account
-  const amountInEth = "1.0"; // Default amount
+  const recipientAddress = "0x8626f6940E2eb28930eFb4CeF49B2d1F2C9C1199"; // Hardhat's second account
+  const amountInEth = "500"; // Default amount
   
   console.log("\n=== Hybrid Signature Transaction Demo ===");
   console.log("Sender:", sender.address);
