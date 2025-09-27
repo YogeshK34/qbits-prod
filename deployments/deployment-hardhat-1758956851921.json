@@ -1,0 +1,21 @@
+{
+  "network": "hardhat",
+  "chainId": 1337,
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "timestamp": "2025-09-27T07:07:31.921Z",
+  "contracts": {
+    "DilithiumVerifier": {
+      "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "txHash": "0xf0b82c87ae6a4c3eefa40cce57a57ef0675418338782d18ea135ecc4eb7e5979"
+    },
+    "HybridQuantumWallet": {
+      "address": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "txHash": "0x3882f6700d8256d8ba7060991ab905efafe70a35ced7e7270d95bc64fb8230a7"
+    },
+    "QuantumBridge": {
+      "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+      "txHash": "0xa31515347ea4ef54d16e5be104ca2d573a4bef458e64101fe6a217a7076c119a",
+      "genesisStateRoot": "0xfee78fb90e45f09da45d6b2a44f119358ef707e48c4df610bde8814755bb11a1"
+    }
+  }
+}
